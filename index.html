@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NKSolar Energy Hub</title>
+<link rel="icon" href="icon.png">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0A0E15;--panel:#121823;--panel2:#18202D;--line:#232C3A;--tx:#EEF1F5;--mu:#9AA6B5;--sun:#FFB627;--sun2:#FFD57A;--home:#4FA8FF;--bat:#2EDB8B;--grid:#FF6FA5;--warn:#FFC24B;--bad:#FF6B6B}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
+body{background:radial-gradient(1200px 500px at 20% -10%,#1A2333 0%,transparent 60%),var(--bg)}
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr auto 1fr;gap:14px;padding:16px 20px}
+.num{font-family:'Prompt',sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{margin:0;font-family:'Prompt';font-weight:600;font-size:24px}
+.logo{width:42px;height:42px;border-radius:12px;background:#2A2210;display:grid;place-items:center;color:var(--sun)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:14px;background:#10301F;color:#7CF0B5}
+.chip.warn{background:#3A2B0B;color:var(--warn)}.chip.bad{background:#3A1515;color:#FF9C9C}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.meta{font-size:13px;color:var(--mu);line-height:1.5}
+.spacer{flex:1}
+.clock{text-align:right}
+.clock .t{font-family:'Prompt';font-size:34px;font-weight:500;line-height:1}
+.clock .d{font-size:14px;color:var(--mu)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;border:1px solid #2A3445;background:var(--panel);color:var(--tx);font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.ttl{font-family:'Prompt';font-size:16px;font-weight:500;color:#C9D2DE;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ttl small{font-family:'IBM Plex Sans Thai';font-size:13px;color:var(--mu);font-weight:400}
+.row1{display:grid;grid-template-columns:2.1fr 1fr;gap:14px;min-height:0}
+.row3{display:grid;grid-template-columns:2.1fr 1fr;gap:14px;min-height:0}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.kpi{padding:14px 16px;gap:4px}
+.kpi .l{font-size:13px;color:var(--mu);display:flex;align-items:center;gap:8px}
+.kpi .v{font-size:30px;font-weight:600}
+.kpi .s{font-size:12px;color:var(--mu)}
+.ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center}
+#flow{width:100%;flex:1;min-height:0;height:auto}
+.flowline{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 14;animation:run 1s linear infinite;opacity:.95}
+.flowline.rev{animation-direction:reverse}.flowline.off{opacity:.12;animation:none;stroke-dasharray:none}
+.track{fill:none;stroke:#263142;stroke-width:3}
+@keyframes run{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion:reduce){.flowline{animation:none}}
+.batbox{display:flex;align-items:center;gap:16px;flex:1;min-height:0}
+.ring{height:100%;max-height:150px;min-height:90px;width:auto;aspect-ratio:1;flex:none}
+.bsum{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--mu)}
+.bsum b{font-family:'Prompt';font-weight:500;color:var(--tx);font-size:13px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--mu)}
+.stat b{font-family:'Prompt';font-size:18px;font-weight:500;color:var(--tx)}
+.chartbox{position:relative;flex:1;min-height:0}
+.mp{display:grid;grid-template-columns:70px 1fr 82px;align-items:center;gap:10px;font-size:14px}
+.bar{height:10px;border-radius:6px;background:#222B39;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#E89A10,var(--sun))}
+.packs{flex:1;min-width:0;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.pk{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pk .h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:13px}
+.pk .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#C9D2DE}
+.pk .m{display:none;font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .p{font-family:'Prompt';font-size:14px;font-weight:500}
+.pk .bar{height:6px}
+.pk .bar i{background:linear-gradient(90deg,#1FA86A,var(--bat))}
+.pk.off{opacity:.55}
+.alerts{display:flex;flex-direction:column;gap:6px;font-size:14px;overflow:auto;flex:1;min-height:0}
+.al{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:#1B2330}
+.al.warn{background:#2E240E;color:#FFD98A}.al.bad{background:#341717;color:#FFB1B1}.al.ok{background:#11291D;color:#8DEBB9}
+.err{display:none;background:#3A1515;color:#FFB1B1;border-radius:10px;padding:8px 12px;font-size:14px}
+@media (max-width:1100px){.app{height:auto;grid-template-rows:none}.row1,.row3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.chartbox{height:240px}#flow{height:300px;flex:none}.panel{overflow:visible}.ring{height:140px}.packs{max-height:none}.pk .m{display:block}}
+@media (max-width:560px){.app{padding:12px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:24px}.clock .t{font-size:26px}.batbox{flex-direction:column;align-items:stretch}.ring{margin:0 auto;height:140px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div>
+    <div><h1>NKSolar Energy Hub</h1><div class="meta" id="src">กำลังโหลด…</div></div>
+  </div>
+  <span class="chip" id="status"><span class="dot"></span><span id="statusTxt">กำลังโหลด</span></span>
+  <div class="spacer"></div>
+  <div class="meta" style="text-align:right">รีเฟรชล่าสุด<br><b id="refAt" style="color:var(--tx);font-weight:500">–</b></div>
+  <div class="clock"><div class="t num" id="clk">--:--:--</div><div class="d" id="date"></div></div>
+  <a class="btn" href="#" onclick="location.href='detail.html?k='+encodeURIComponent(VIEW_KEY);return false;">รายละเอียด & ประวัติ</a>
+</header>
+
+<div class="row1">
+  <section class="panel">
+    <div class="ttl">ไฟไหลไปไหน (ตอนนี้)<small id="flowNote"></small></div>
+    <svg id="flow" viewBox="0 0 640 300" role="img" aria-label="แผนภาพการไหลของไฟฟ้าตอนนี้">
+      <path class="track" d="M150 70 H320 V140"/><path class="track" d="M490 70 H320"/>
+      <path class="track" d="M320 160 H530"/><path class="track" d="M320 160 V240"/><path class="track" d="M110 160 H320"/>
+      <path id="lnInv" class="flowline" stroke="#FFB627" d="M150 70 H320 V140"/>
+      <path id="lnMp" class="flowline" stroke="#FFD57A" d="M490 70 H320"/>
+      <path id="lnHome" class="flowline" stroke="#4FA8FF" d="M320 160 H530"/>
+      <path id="lnBat" class="flowline" stroke="#2EDB8B" d="M320 160 V240"/>
+      <path id="lnGrid" class="flowline off" stroke="#FF6FA5" d="M110 160 H320"/>
+      <g><circle cx="320" cy="160" r="26" fill="#1C2533" stroke="#3A475B"/><path d="M308 160c4-8 8 8 12 0s8 8 12 0" stroke="#C9D2DE" stroke-width="2.5" fill="none"/></g>
+      <g transform="translate(118 44)"><rect width="64" height="52" rx="14" fill="#2A2210" stroke="#6B5220"/><g transform="translate(20 14)" stroke="#FFB627" stroke-width="2" fill="none"><rect x="0" y="4" width="24" height="16" rx="2"/><path d="M8 4v16M16 4v16M0 12h24"/></g></g>
+      <g transform="translate(458 44)"><rect width="64" height="52" rx="14" fill="#2A2410" stroke="#6B5A20"/><text x="32" y="32" text-anchor="middle" fill="#FFD57A" font-size="14" font-family="Prompt">MPPT</text></g>
+      <g transform="translate(530 134)"><rect width="64" height="52" rx="14" fill="#0F2236" stroke="#2A5279"/><path transform="translate(20 12)" d="M2 13L12 4l10 9M5 11v11h14V11" stroke="#4FA8FF" stroke-width="2" fill="none" stroke-linejoin="round"/></g>
+      <g transform="translate(288 240)"><rect width="64" height="52" rx="14" fill="#0E2A1D" stroke="#23603F"/><g transform="translate(18 16)" fill="none" stroke="#2EDB8B" stroke-width="2"><rect x="0" y="2" width="24" height="16" rx="3"/><path d="M26 7v6"/></g><rect id="batFill" x="20" y="20" width="18" height="12" rx="1.5" fill="#2EDB8B"/></g>
+      <g transform="translate(46 134)"><rect width="64" height="52" rx="14" fill="#2C1220" stroke="#6B2A45"/><path transform="translate(22 12)" d="M12 0L4 16h7l-2 12 9-17h-7l3-11z" fill="none" stroke="#FF6FA5" stroke-width="2" stroke-linejoin="round"/></g>
+      <text x="150" y="30" text-anchor="middle" fill="#9AA6B5" font-size="13">โซลาร์ → อินเวอร์เตอร์</text>
+      <text x="150" y="122" text-anchor="middle" fill="#FFB627" font-size="22" font-family="Prompt" id="tInv">–</text>
+      <text x="490" y="30" text-anchor="middle" fill="#9AA6B5" font-size="13">โซลาร์ → MPPT 3 ตัว</text>
+      <text x="490" y="122" text-anchor="middle" fill="#FFD57A" font-size="22" font-family="Prompt" id="tMp">–</text>
+      <text x="562" y="210" text-anchor="middle" fill="#9AA6B5" font-size="13">ใช้ในบ้าน</text>
+      <text x="562" y="234" text-anchor="middle" fill="#4FA8FF" font-size="22" font-family="Prompt" id="tHome">–</text>
+      <text x="380" y="262" fill="#9AA6B5" font-size="13" id="tBatL">แบตเตอรี่</text>
+      <text x="380" y="286" fill="#2EDB8B" font-size="22" font-family="Prompt" id="tBat">–</text>
+      <text x="78" y="210" text-anchor="middle" fill="#9AA6B5" font-size="13">การไฟฟ้า</text>
+      <text x="78" y="234" text-anchor="middle" fill="#FF6FA5" font-size="20" font-family="Prompt" id="tGrid">–</text>
+    </svg>
+  </section>
+
+  <section class="panel">
+    <div class="ttl">แบตเตอรี่<small id="batSrc">จากอินเวอร์เตอร์</small></div>
+    <div class="bsum"><span style="display:none">สถานะ <b id="bState">–</b></span><span><b class="num" id="bW">–</b></span><span><b class="num" id="bV">–</b></span><span>วันนี้ <b class="num" id="bRange">–</b></span><span><b class="num" id="bAh">–</b></span></div>
+    <div class="batbox">
+      <svg class="ring" viewBox="0 0 150 150" role="img" aria-label="เปอร์เซ็นต์แบตเตอรี่">
+        <circle cx="75" cy="75" r="62" fill="none" stroke="#222B39" stroke-width="14"/>
+        <circle id="ring" cx="75" cy="75" r="62" fill="none" stroke="#2EDB8B" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 390" transform="rotate(-90 75 75)"/>
+        <text x="75" y="80" text-anchor="middle" fill="#EEF1F5" font-size="34" font-family="Prompt" font-weight="600" id="soc">–</text>
+        <text x="75" y="102" text-anchor="middle" fill="#9AA6B5" font-size="12" id="socTxt"></text>
+      </svg>
+      <div class="packs" id="packs"></div>
+    </div>
+  </section>
+</div>
+
+<div class="kpis">
+  <div class="panel kpi"><div class="l"><span class="ic" style="background:#2A2210;color:var(--sun)">☀</span>โซลาร์ตอนนี้</div><div class="v num" style="color:var(--sun)" id="kSolar">–</div><div class="s" id="kSolarS"></div></div>
+  <div class="panel kpi"><div class="l"><span class="ic" style="background:#0F2236;color:var(--home)">⌂</span>ใช้ในบ้าน</div><div class="v num" style="color:var(--home)" id="kLoad">–</div><div class="s" id="kLoadS"></div></div>
+  <div class="panel kpi"><div class="l"><span class="ic" style="background:#2A2210;color:var(--sun)">∑</span>ผลิตวันนี้</div><div class="v num" id="kGen">–</div><div class="s" id="kGenS"></div></div>
+  <div class="panel kpi"><div class="l"><span class="ic" style="background:#0F2236;color:var(--home)">∑</span>ใช้วันนี้</div><div class="v num" id="kUse">–</div><div class="s">ตั้งแต่เริ่มเก็บข้อมูลวันนี้</div></div>
+  <div class="panel kpi"><div class="l"><span class="ic" style="background:#2A2210;color:var(--sun)">▲</span>สูงสุดวันนี้</div><div class="v num" id="kPeak">–</div><div class="s" id="kPeakS"></div></div>
+  <div class="panel kpi"><div class="l"><span class="ic" style="background:#2C1220;color:var(--grid)">ϟ</span>ใช้ไฟจาก</div><div class="v" style="color:var(--grid);font-family:Prompt;font-size:24px;line-height:1.25" id="kGrid">–</div><div class="s" id="kGridS"></div></div>
+</div>
+
+<div class="row3">
+  <section class="panel">
+    <div class="ttl">กำลังไฟวันนี้<small>โซลาร์รวม · ใช้ในบ้าน · % แบต</small></div>
+    <div class="chartbox"><canvas id="chart" aria-label="กราฟกำลังไฟวันนี้" role="img"></canvas></div>
+  </section>
+  <section class="panel" style="gap:12px">
+    <div class="ttl">MPPT ช่วยชาร์จ<small id="mpSum"></small></div>
+    <div id="mppts" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div class="ttl" style="margin-top:4px">การแจ้งเตือน<small id="alCount"></small></div>
+    <div class="alerts" id="alerts"></div>
+    <div class="err" id="err"></div>
+  </section>
+</div>
+</div>
+
+<script>
+const VIEW_KEY = (new URLSearchParams(location.search).get('k') || '').trim();
+const API_URL = 'https://script.google.com/macros/s/AKfycbykbtTRxmT2y0gxmGPD4OmgatTNVEXB-NPLPy3yd-hXD10LSyzfyachHL3iKaJdPQR-KQ/exec';
+function api(params, ok, fail) {
+  if (!VIEW_KEY) { fail(new Error('ลิงก์ไม่มีรหัส (?k=...) – ใช้ลิงก์/QR Code ล่าสุด')); return; }
+  fetch(API_URL + '?k=' + encodeURIComponent(VIEW_KEY) + params, { credentials: 'omit', cache: 'no-store' })
+    .then(r => r.json())
+    .then(j => j.ok ? ok(j.data) : fail(new Error(j.error || 'ผิดพลาด')))
+    .catch(e => fail(new Error('เชื่อมต่อไม่ได้ (' + e.message + ')')));
+}
+const $ = id => document.getElementById(id);
+const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_D = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const p2 = n => ('0' + n).slice(-2);
+const f = (n, d) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+const W = w => Math.abs(w) >= 1000 ? f(w / 1000, 2) + ' kW' : f(w) + ' W';
+const hhmm = t => { const d = new Date(t); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีก่อน' : Math.round(m / 60) + ' ชม.ก่อน'; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function tick() {
+  const d = new Date();
+  $('clk').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+  $('date').textContent = 'วัน' + TH_D[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + TH_M[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+}
+setInterval(tick, 1000); tick();
+
+function setLine(id, w, rev) {
+  const el = $(id), on = Math.abs(w) > 20;
+  el.classList.toggle('off', !on); el.classList.toggle('rev', !!rev);
+  el.style.strokeWidth = on ? Math.min(3 + Math.abs(w) / 600, 8) : 3;
+  el.style.animationDuration = on ? Math.max(0.35, 1.6 - Math.abs(w) / 3000) + 's' : '';
+}
+
+
+// ใช้ไฟจากแหล่งไหนตอนนี้ (ดูจากโหมดอินเวอร์เตอร์ + โซลาร์ + โหลด + แบต)
+function powerSource(inv, solar, load, batW, gridV, Wf) {
+  const mode = String(inv['Model'] || '').trim();
+  const odd = /fault|standby|power ?on|shutdown|hold|error/i.test(mode);
+  const grid = !odd && /line|bypass|grid|utility/i.test(mode) && !/battery/i.test(mode);
+  const fromSolar = Math.min(load, Math.max(0, solar));
+  const pS = load > 0 ? Math.round(fromSolar / load * 100) : 100;
+  let label, sub, kind;
+  if (odd) { label = 'อินเวอร์เตอร์: ' + mode; sub = 'เครื่องไม่ได้จ่ายไฟตามปกติ – เช็กหน้าเครื่อง'; kind = 'warn'; }
+  else if (grid) { label = solar > 50 ? 'ไฟบ้าน + โซลาร์' : 'ไฟบ้าน'; sub = 'การไฟฟ้าจ่ายให้บ้าน ' + Wf(load) + (solar > 50 ? ' · โซลาร์ ' + Wf(solar) + ' ชาร์จแบต' : ''); kind = 'grid'; }
+  else if (solar < 30) { label = 'แบตอย่างเดียว'; sub = 'แบตจ่าย ' + Wf(load) + ' ให้บ้าน'; kind = 'bat'; }
+  else if (solar >= load * 0.95) { label = 'โซลาร์ล้วน'; sub = 'โซลาร์ ' + Wf(solar) + (solar - load > 50 ? ' · เหลือชาร์จแบต ' + Wf(solar - load) : ''); kind = 'sun'; }
+  else { label = 'โซลาร์ + แบต'; sub = 'โซลาร์ ' + pS + '% · แบต ' + (100 - pS) + '%'; kind = 'mix'; }
+  if (!grid && !odd) sub += gridV > 0 ? ' · การไฟฟ้าพร้อมสำรอง' : ' · ไม่มีไฟการไฟฟ้า';
+  return { label: label, sub: sub, grid: grid, kind: kind, mode: mode };
+}
+const SRC_COLOR = { sun: '#FFB627', bat: '#2EDB8B', grid: '#FF6FA5', mix: '#9BE06A', warn: '#FFC24B' };
+
+let chart;
+function render(d) {
+  $('err').style.display = 'none';
+  const inv = d.inv || {}, mp = d.mppts || [], nowT = d.now;
+  const invPv = +inv['PV Power (W)'] || 0, load = +inv['AC Output Active Power (W)'] || 0;
+  const gridV = +inv['Grid Voltage (V)'] || 0;
+  const mpPv = mp.reduce((s, m) => s + m.pvW, 0), mpChg = mp.reduce((s, m) => s + m.chgW, 0);
+  // แบต: ใช้ค่าจาก JK BMS ถ้ามีและไม่เก่าเกิน 15 นาที ไม่งั้นใช้ค่าจากอินเวอร์เตอร์
+  const bms = d.bms;
+  const bmsOk = !!(bms && bms.soc != null && Date.now() - bms.t < 15 * 60000);
+  const invBatV = +inv['Battery Voltage (V)'] || 0;
+  const batV = bmsOk && bms.v ? bms.v : invBatV;
+  const soc = bmsOk ? bms.soc : (+inv['Battery Capacity (%)'] || 0);
+  const batW = bmsOk ? bms.w : ((+inv['Battery Charging Current (A)'] || 0) - (+inv['Battery Discharge Current (A)'] || 0)) * invBatV + mpChg;
+  const solar = invPv + mpPv;
+  const invT = inv.t || 0, mpT = mp.length ? Math.max.apply(null, mp.map(m => m.t)) : 0;
+
+  // ไฟไหล
+  setLine('lnInv', invPv); setLine('lnMp', mpPv); setLine('lnHome', load);
+  setLine('lnBat', batW, batW < 0); const ps = powerSource(inv, solar, load, batW, gridV, W);
+  setLine('lnGrid', ps.grid ? Math.max(load, 100) : 0);
+  $('tInv').textContent = W(invPv); $('tMp').textContent = W(mpPv); $('tHome').textContent = W(load);
+  $('tBatL').textContent = batW >= 0 ? 'แบตเตอรี่ · กำลังชาร์จ' : 'แบตเตอรี่ · จ่ายไฟออก';
+  $('tBat').textContent = (batW >= 0 ? '+' : '−') + W(Math.abs(batW)) + ' · ' + f(soc) + '%';
+  $('tGrid').textContent = ps.grid ? W(load) : gridV > 0 ? 'สำรอง ' + f(gridV) + 'V' : 'ไม่มีไฟ';
+  $('batFill').setAttribute('width', Math.max(1, 18 * soc / 100).toFixed(1));
+  $('flowNote').textContent = 'อินเวอร์เตอร์ ' + (invT ? hhmm(invT) : '–') + ' · MPPT ' + (mpT ? hhmm(mpT) : '–');
+
+  // แบต
+  $('ring').setAttribute('stroke-dasharray', (389.6 * soc / 100).toFixed(1) + ' 390');
+  $('ring').setAttribute('stroke', soc < 20 ? '#FF6B6B' : soc < 40 ? '#FFC24B' : '#2EDB8B');
+  $('soc').textContent = f(soc) + '%';
+  $('socTxt').textContent = batW >= 0 ? 'กำลังชาร์จ' : 'กำลังจ่ายไฟ';
+  $('bState').textContent = Math.abs(batW) < 30 ? 'พัก' : batW > 0 ? 'ชาร์จเข้า' : 'จ่ายออก';
+  $('bState').style.color = batW >= 0 ? 'var(--bat)' : 'var(--warn)';
+  $('bW').textContent = (batW >= 0 ? '+' : '−') + W(Math.abs(batW));
+  $('bV').textContent = f(batV, 1) + ' V';
+  const socs = (d.series || []).map(p => p.soc).filter(x => x);
+  $('bRange').textContent = socs.length ? f(Math.min.apply(null, socs)) + '–' + f(Math.max.apply(null, socs)) + '%' : '–';
+  $('batSrc').textContent = bmsOk ? 'JK BMS ' + bms.n + ' ลูก · ' + hhmm(bms.t) + ' น.' : (bms ? 'อินเวอร์เตอร์ (JK ไม่อัปเดต)' : 'จากอินเวอร์เตอร์');
+  $('bAh').textContent = bmsOk ? f(bms.rem) + ' / ' + f(bms.cap) + ' Ah' : '–';
+  renderPacks(bms);
+
+  // KPI
+  const gen = d.today.invKwh + d.today.mpptKwh, peak = (d.series || []).reduce((m, p) => p.solar > m.w ? { w: p.solar, t: p.t } : m, { w: 0, t: 0 });
+  $('kSolar').textContent = W(solar); $('kSolarS').textContent = 'อินเวอร์เตอร์ ' + W(invPv) + ' · MPPT ' + W(mpPv);
+  $('kLoad').textContent = W(load); $('kLoadS').textContent = 'โหลด ' + f(inv['Output Load Percent (%)']) + '% ของเครื่อง · ' + f(inv['AC Output Voltage (V)'], 0) + ' V';
+  $('kGen').innerHTML = f(gen, 1) + '<span style="font-size:16px;color:var(--mu)"> kWh</span>';
+  $('kGenS').textContent = 'อินเวอร์เตอร์ ' + f(d.today.invKwh, 1) + ' · MPPT ' + f(d.today.mpptKwh, 1);
+  $('kUse').innerHTML = f(d.today.loadKwh, 1) + '<span style="font-size:16px;color:var(--mu)"> kWh</span>';
+  $('kPeak').textContent = W(peak.w); $('kPeakS').textContent = peak.t ? 'เวลา ' + hhmm(peak.t) + ' น.' : '';
+  $('kGrid').textContent = ps.label;
+  $('kGrid').style.color = SRC_COLOR[ps.kind];
+  $('kGridS').textContent = ps.sub;
+
+  // MPPT
+  $('mpSum').textContent = 'รวม ' + W(mpPv) + ' · วันนี้ ' + f(d.today.mpptKwh, 2) + ' kWh';
+  $('mppts').innerHTML = mp.map(m => '<div class="mp"><span>' + esc(m.name) + '</span><div><div class="bar"><i style="width:' + Math.min(100, m.pvW / 15).toFixed(0) + '%"></i></div><div class="meta">' + f(m.pvV, 0) + ' V · ' + f(m.pvA, 1) + ' A · ' + f(m.temp) + '°C</div></div><b class="num" style="text-align:right;font-weight:500">' + W(m.pvW) + '</b></div>').join('');
+
+  // แจ้งเตือน
+  const al = [];
+  const stale = Date.now() - Math.max(invT, mpT) > 20 * 60000;
+  if (stale) al.push(['bad', 'ข้อมูลไม่อัปเดตเกิน 20 นาที – เช็กเน็ตบ้าน / WiFi ของอุปกรณ์']);
+  else {
+    if (invT && Date.now() - invT > 15 * 60000) al.push(['warn', 'ข้อมูลอินเวอร์เตอร์ช้า (' + ago(invT) + ')']);
+    if (mpT && Date.now() - mpT > 15 * 60000) al.push(['warn', 'ข้อมูล MPPT ช้า (' + ago(mpT) + ')']);
+  }
+  if (soc && soc < 20) al.push(['bad', 'แบตต่ำ ' + f(soc) + '%']); else if (soc && soc < 35) al.push(['warn', 'แบตเหลือน้อย ' + f(soc) + '%']);
+  if ((+inv['Output Load Percent (%)'] || 0) > 80) al.push(['warn', 'อินเวอร์เตอร์ใช้งานหนัก ' + f(inv['Output Load Percent (%)']) + '%']);
+  const outV = +inv['AC Output Voltage (V)'] || 0;
+  if (outV && (outV < 210 || outV > 245)) al.push(['warn', 'แรงดันไฟออกผิดปกติ ' + f(outV, 1) + ' V']);
+  if (bms) {
+    if (!bmsOk) al.push(['warn', 'ข้อมูล JK BMS ไม่อัปเดต (' + ago(bms.t) + ') – เช็ก ESP32']);
+    else (bms.alerts || []).filter(x => x.level !== 'info').forEach(x => al.push([x.level, esc(x.msg)]));
+  }
+  mp.forEach(m => { if (m.temp >= 60) al.push(['warn', esc(m.name) + ' ร้อน ' + f(m.temp) + '°C']); if (String(m.fault) !== '64' && m.fault !== '' && m.fault != null) al.push(['warn', esc(m.name) + ' แจ้งรหัส ' + esc(m.fault)]); });
+  $('alCount').textContent = al.length ? al.length + ' รายการ' : '';
+  $('alerts').innerHTML = al.length ? al.map(a => '<div class="al ' + a[0] + '">' + (a[0] === 'bad' ? '⛔' : '⚠') + ' <span>' + a[1] + '</span></div>').join('') : '<div class="al ok">✓ <span>ระบบทำงานปกติทุกอย่าง</span></div>';
+  const st = $('status'), worst = al.some(a => a[0] === 'bad') ? 'bad' : al.length ? 'warn' : '';
+  st.className = 'chip ' + worst;
+  $('statusTxt').textContent = worst === 'bad' ? 'ต้องตรวจสอบ' : worst === 'warn' ? 'มีข้อควรระวัง' : ('ปกติ · ใช้' + ps.label);
+  $('src').textContent = 'อินเวอร์เตอร์ sunD · MPPT 3 ตัว · JK BMS (รอติดตั้ง)';
+  $('refAt').textContent = hhmm(nowT) + ':' + p2(new Date(nowT).getSeconds()) + ' น.';
+  $('refAt').style.color = 'var(--tx)';
+
+  drawChart(d.series || []);
+}
+
+function renderPacks(bms) {
+  const box = $('packs');
+  if (!bms || !bms.packs || !bms.packs.length) { box.innerHTML = ''; return; }
+  box.innerHTML = bms.packs.map(p => {
+    const pct = p.cap ? p.rem / p.cap * 100 : 0;
+    const dir = Math.abs(p.a) < 0.3 ? 'พัก' : p.a > 0 ? '+' + f(p.a, 1) + 'A' : f(p.a, 1) + 'A';
+    const meta = p.online ? f(p.v, 2) + 'V · ' + dir + ' · Δ' + f(p.delta * 1000) + 'mV · ' + f(Math.max(p.t1, p.t2, p.tMos), 0) + '°C' : 'อ่านไม่ได้';
+    return '<div class="pk' + (p.online ? '' : ' off') + '" title="' + esc(p.name) + ' · ' + meta + '">' +
+      '<div class="h"><span class="n">' + esc(p.name) + '</span><b class="p">' + f(pct) + '%</b></div>' +
+      '<div class="bar"><i style="width:' + Math.min(100, pct).toFixed(0) + '%"></i></div>' +
+      '<div class="m">' + meta + '</div></div>';
+  }).join('');
+}
+
+function drawChart(s) {
+  if (!window.Chart) return;
+  const ctx = $('chart').getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, 'rgba(255,182,39,.45)'); g.addColorStop(1, 'rgba(255,182,39,0)');
+  const labels = s.map(p => hhmm(p.t));
+  const data = [s.map(p => Math.round(p.solar)), s.map(p => Math.round(p.load)), s.map(p => p.soc || null)];
+  if (chart) { chart.data.labels = labels; chart.data.datasets.forEach((ds, i) => ds.data = data[i]); chart.update('none'); return; }
+  Chart.defaults.color = '#9AA6B5'; Chart.defaults.font.family = "'IBM Plex Sans Thai', sans-serif";
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: labels, datasets: [
+      { label: 'โซลาร์รวม (W)', data: data[0], borderColor: '#FFB627', backgroundColor: g, fill: true, tension: .35, pointRadius: 0, borderWidth: 2.5, yAxisID: 'y' },
+      { label: 'ใช้ในบ้าน (W)', data: data[1], borderColor: '#4FA8FF', tension: .35, pointRadius: 0, borderWidth: 2, yAxisID: 'y' },
+      { label: '% แบต', data: data[2], borderColor: '#2EDB8B', borderDash: [6, 5], tension: .35, pointRadius: 0, borderWidth: 2, yAxisID: 'y2' }] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 12, boxHeight: 3 } } },
+      scales: { x: { grid: { color: '#1C2431' }, ticks: { maxTicksLimit: 8 } },
+        y: { grid: { color: '#1C2431' }, beginAtZero: true, ticks: { callback: v => v >= 1000 ? v / 1000 + 'k' : v } },
+        y2: { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { callback: v => v + '%' } } } }
+  });
+}
+
+function load() {
+  api('&api=data', d => { $('err').style.display = 'none'; render(d); }, e => {
+    $('err').style.display = 'block'; $('err').textContent = 'รีเฟรชไม่สำเร็จ ' + hhmm(Date.now()) + ' น.: ' + e.message;
+    $('refAt').style.color = 'var(--warn)';
+  });
+}
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NKSolar Energy Hub – รายละเอียด</title>
+<link rel="icon" href="icon.png">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E1116;--card:#171B22;--line:#262C36;--box:#1E242D;--tx:#E8EAED;--mu:#A7B0BB;--sun:#F5B841;--home:#5AA9F0;--bat:#3DD68C;--grid:#F27AA8;--warn:#F5C46B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:26px;font-weight:600}
+h2{margin:0;font-size:17px;font-weight:500}
+.sub{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mu);align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#123524;color:#7EE2AE}
+.pill.off{background:#3A2A0C;color:var(--warn)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+button{height:44px;padding:0 16px;border-radius:10px;border:1px solid #2B323D;background:var(--card);color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.lab{font-size:13px;color:var(--mu);display:flex;align-items:center;gap:8px}
+.sw{width:10px;height:10px;border-radius:3px}
+.big{font-size:30px;font-weight:600}
+.small{font-size:13px;color:var(--mu)}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.row>.card{flex:1 1 320px;min-width:0}
+.row>.card.wide{flex:2 1 520px}
+.flow{display:flex;flex-direction:column;align-items:center;gap:6px}
+.node{padding:10px 12px;border-radius:12px;text-align:center;min-width:180px}
+.node b{display:block;font-size:20px;font-weight:600}
+.node span{font-size:13px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:620px}
+.arrow{font-size:20px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.kv b{font-size:19px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mu)}
+.legend i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;color:var(--mu)}
+.mini b{font-weight:500;color:var(--tx)}
+.tag{font-size:12px;padding:3px 8px;border-radius:999px;background:#2E2410;color:#F5D38A}
+.note{font-size:13px;color:var(--mu)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg button{height:40px;padding:0 14px;font-size:14px}
+.seg button.on{background:#2E2410;border-color:#6B5220;color:#F5D38A}
+input[type=date]{height:40px;padding:0 10px;border-radius:10px;border:1px solid #2B323D;background:var(--card);color:var(--tx);font:inherit;font-size:14px;color-scheme:dark}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{color:var(--mu);font-weight:500}
+.err{background:#3A1A1A;color:#F7B4B4;border-radius:10px;padding:10px 14px;display:none}
+.pk{cursor:pointer;text-align:left;font:inherit;color:inherit;height:auto;padding:14px 16px;border-radius:14px;background:var(--box);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;min-width:0}
+.pk:hover{border-color:#3A4452}
+.pk.sel{border-color:var(--bat);box-shadow:0 0 0 1px var(--bat) inset}
+.pk .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pk .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st.ok{background:#123524;color:#7EE2AE}.st.warn{background:#3A2A0C;color:var(--warn)}.st.bad{background:#3A1A1A;color:#F7B4B4}.st.off{background:#2A2F38;color:var(--mu)}
+.bar{height:8px;border-radius:6px;background:#2A313C;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1FA86A,var(--bat))}
+.alist{display:flex;flex-direction:column;gap:6px}
+.al{font-size:13px;padding:8px 12px;border-radius:10px;display:flex;gap:8px}
+.al.bad{background:#3A1A1A;color:#F7B4B4}.al.warn{background:#2E240E;color:#FFD98A}.al.info{background:#13263A;color:#A9D2F7}.al.ok{background:#123524;color:#8DEBB9}
+.cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.cell{background:var(--box);border-radius:8px;padding:6px 4px;text-align:center;font-size:12px;color:var(--mu);border:1px solid transparent}
+.cell b{display:block;font-size:14px;font-weight:500;color:var(--tx);font-variant-numeric:tabular-nums}
+.cell.mx{border-color:#C98A2B}.cell.mn{border-color:#3E83C9}
+@media (max-width:600px){.cells{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:600px){.wrap{padding:14px;gap:12px}.big{font-size:24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.node{min-width:150px}.node b{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <h1>NKSolar Energy Hub</h1>
+    <div class="sub"><span id="status" class="pill"><span class="dot"></span><span id="statusTxt">กำลังโหลด…</span></span><span id="upd"></span></div>
+    <div class="sub">รีเฟรชล่าสุด: <b id="refAt" style="color:var(--tx);font-weight:500">–</b></div>
+  </div>
+  <div style="display:flex;gap:8px"><a href="#" onclick="location.href='./?k='+encodeURIComponent(VIEW_KEY);return false;" style="display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:10px;border:1px solid #2B323D;background:var(--card);color:var(--tx);text-decoration:none;font-size:14px">← หน้า Monitor</a><button id="btnRef" onclick="load()">รีเฟรช</button></div>
+</header>
+<div id="err" class="err"></div>
+
+<section class="grid">
+  <div class="card"><div class="lab"><span class="sw" style="background:var(--sun)"></span>โซลาร์รวมตอนนี้</div><div class="big" style="color:var(--sun)" id="kSolar">–</div><div class="small" id="kSolarSub"></div></div>
+  <div class="card"><div class="lab"><span class="sw" style="background:var(--home)"></span>ใช้ในบ้าน</div><div class="big" style="color:var(--home)" id="kLoad">–</div><div class="small" id="kLoadSub"></div></div>
+  <div class="card"><div class="lab"><span class="sw" style="background:var(--bat)"></span>แบตเตอรี่</div><div class="big" style="color:var(--bat)" id="kBat">–</div><div class="small" id="kBatSub"></div></div>
+  <div class="card"><div class="lab"><span class="sw" style="background:var(--grid)"></span>ใช้ไฟจาก</div><div class="big" style="color:var(--grid);font-size:24px;line-height:1.25" id="kGrid">–</div><div class="small" id="kGridSub"></div></div>
+</section>
+
+<section class="row">
+  <div class="card wide">
+    <h2>ไฟไหลไปไหน (ตอนนี้)</h2>
+    <div class="flow">
+      <div class="node" style="background:#2E2410;border:1px solid #6B5220"><span style="color:#F5D38A">แผงโซลาร์รวม</span><b style="color:var(--sun)" id="fSolar">–</b><span style="color:#F5D38A" id="fSolarSub"></span></div>
+      <div class="arrow" style="color:var(--sun)" aria-hidden="true">↓</div>
+      <div class="trio">
+        <div class="node" style="background:#11253A;border:1px solid #2A5279;min-width:0"><span style="color:#9CC9F5">ใช้ในบ้าน</span><b style="color:var(--home)" id="fLoad">–</b></div>
+        <div class="node" style="background:#10291D;border:1px solid #23603F;min-width:0"><span style="color:#8FE3B6">ชาร์จเข้าแบต</span><b style="color:var(--bat)" id="fBat">–</b></div>
+        <div class="node" style="background:var(--box);border:1px solid #39414D;min-width:0"><span style="color:var(--mu)">การไฟฟ้า</span><b style="color:#C3CAD3" id="fGrid">–</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>สรุปวันนี้</h2>
+    <div class="kv"><span class="small">โซลาร์ผ่านอินเวอร์เตอร์</span><b style="color:var(--sun)" id="tInv">–</b></div>
+    <div class="kv"><span class="small">โซลาร์ผ่าน MPPT 3 ตัว</span><b style="color:var(--sun)" id="tMppt">–</b></div>
+    <div class="kv"><span class="small">ใช้ในบ้าน</span><b style="color:var(--home)" id="tLoad">–</b></div>
+    <div class="note">ค่าของอินเวอร์เตอร์คำนวณจากค่าที่เก็บทุก 5 นาที (นับตั้งแต่เริ่มเก็บข้อมูล)</div>
+  </div>
+</section>
+
+<section class="card">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center">
+    <h2>กราฟวันนี้</h2>
+    <div class="legend"><span><i style="background:var(--sun)"></i>โซลาร์รวม (W)</span><span><i style="background:var(--home)"></i>ใช้ในบ้าน (W)</span><span><i style="background:var(--bat)"></i>% แบต</span></div>
+  </div>
+  <svg id="chart" viewBox="0 0 1000 220" preserveAspectRatio="none" style="width:100%;height:220px;display:block" role="img" aria-label="กราฟโซลาร์ การใช้ไฟ และ % แบตของวันนี้"></svg>
+  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mu)"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+  <div class="note" id="chartNote"></div>
+</section>
+
+<section class="card" id="hist">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center">
+    <h2>ประวัติย้อนหลัง</h2>
+    <div class="seg" id="seg">
+      <button data-r="today" class="on">วันนี้</button><button data-r="yday">เมื่อวาน</button><button data-r="7">7 วัน</button><button data-r="30">30 วัน</button><button data-r="365">1 ปี</button>
+    </div>
+  </div>
+  <div class="seg"><label class="small" for="hFrom">ตั้งแต่</label><input type="date" id="hFrom"><label class="small" for="hTo">ถึง</label><input type="date" id="hTo"><button id="hGo">ดูช่วงนี้</button><span class="small" id="hMsg"></span></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+    <div style="padding:12px;border-radius:10px;background:var(--box)"><div class="small">โซลาร์รวม</div><div style="font-size:20px;font-weight:600;color:var(--sun)" id="hSolar">–</div><div class="small" id="hSolarSub"></div></div>
+    <div style="padding:12px;border-radius:10px;background:var(--box)"><div class="small">ใช้ในบ้าน</div><div style="font-size:20px;font-weight:600;color:var(--home)" id="hLoad">–</div></div>
+    <div style="padding:12px;border-radius:10px;background:var(--box)"><div class="small">เฉลี่ยต่อวัน (โซลาร์)</div><div style="font-size:20px;font-weight:600" id="hAvg">–</div></div>
+    <div style="padding:12px;border-radius:10px;background:var(--box)"><div class="small">โซลาร์สูงสุด</div><div style="font-size:20px;font-weight:600" id="hPeak">–</div></div>
+  </div>
+  <div class="legend" id="hLegend"></div>
+  <svg id="hChart" viewBox="0 0 1000 220" preserveAspectRatio="none" style="width:100%;height:220px;display:block" role="img" aria-label="กราฟประวัติย้อนหลัง"></svg>
+  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mu)" id="hAxis"></div>
+  <div style="overflow-x:auto;max-height:320px;overflow-y:auto" id="hTableBox"></div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2>MPPT ช่วยชาร์จแบต</h2><span class="small" id="mpSum"></span></div>
+  <div class="grid" id="mppts" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div>
+</section>
+
+<section class="card">
+  <h2>อินเวอร์เตอร์ sunD</h2>
+  <div class="grid" id="inv" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"></div>
+</section>
+
+<section class="card" id="bmsSec">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2>แบตเตอรี่ JK BMS</h2><span class="small" id="bmsSum">รอข้อมูลจาก ESP32…</span></div>
+  <div class="alist" id="bmsAlerts"></div>
+  <div class="grid" id="bmsPacks" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"></div>
+  <div id="pkDetail" style="display:none;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px"></div>
+  <div class="note">กดที่แบตแต่ละลูกเพื่อดูแรงดันทุกเซลล์ อุณหภูมิ และกราฟวันนี้ · % ในการ์ดคิดจาก Ah ที่เหลือจริง (ตัวเลขในวงเล็บคือ % ที่ BMS นับเอง)</div>
+</section>
+
+<div class="note">ข้อมูลจาก Google Sheet "Solar Data" · อินเวอร์เตอร์จาก SmartESS · MPPT จาก Tuya · แบตจาก JK BMS ผ่าน ESP32 · หน้านี้อัปเดตเองทุก 1 นาที</div>
+</div>
+
+<script>
+const VIEW_KEY = (new URLSearchParams(location.search).get('k') || '').trim();
+const API_URL = 'https://script.google.com/macros/s/AKfycbykbtTRxmT2y0gxmGPD4OmgatTNVEXB-NPLPy3yd-hXD10LSyzfyachHL3iKaJdPQR-KQ/exec';
+function api(params, ok, fail) {
+  if (!VIEW_KEY) { fail(new Error('ลิงก์ไม่มีรหัส (?k=...) – ใช้ลิงก์/QR Code ล่าสุด')); return; }
+  fetch(API_URL + '?k=' + encodeURIComponent(VIEW_KEY) + params, { credentials: 'omit', cache: 'no-store' })
+    .then(r => r.json())
+    .then(j => j.ok ? ok(j.data) : fail(new Error(j.error || 'ผิดพลาด')))
+    .catch(e => fail(new Error('เชื่อมต่อไม่ได้ (' + e.message + ')')));
+}
+function f(n, d) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีก่อน' : Math.round(m / 60) + ' ชม.ก่อน'; }
+function hhmm(t) { const d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function $(id) { return document.getElementById(id); }
+const TH_MS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+function thFull(t) { const d = new Date(t), p = n => ('0' + n).slice(-2); return d.getDate() + ' ' + TH_MS[d.getMonth()] + ' ' + (d.getFullYear() + 543) + ' เวลา ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + ' น.'; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+
+// ใช้ไฟจากแหล่งไหนตอนนี้ (ดูจากโหมดอินเวอร์เตอร์ + โซลาร์ + โหลด + แบต)
+function powerSource(inv, solar, load, batW, gridV, Wf) {
+  const mode = String(inv['Model'] || '').trim();
+  const odd = /fault|standby|power ?on|shutdown|hold|error/i.test(mode);
+  const grid = !odd && /line|bypass|grid|utility/i.test(mode) && !/battery/i.test(mode);
+  const fromSolar = Math.min(load, Math.max(0, solar));
+  const pS = load > 0 ? Math.round(fromSolar / load * 100) : 100;
+  let label, sub, kind;
+  if (odd) { label = 'อินเวอร์เตอร์: ' + mode; sub = 'เครื่องไม่ได้จ่ายไฟตามปกติ – เช็กหน้าเครื่อง'; kind = 'warn'; }
+  else if (grid) { label = solar > 50 ? 'ไฟบ้าน + โซลาร์' : 'ไฟบ้าน'; sub = 'การไฟฟ้าจ่ายให้บ้าน ' + Wf(load) + (solar > 50 ? ' · โซลาร์ ' + Wf(solar) + ' ชาร์จแบต' : ''); kind = 'grid'; }
+  else if (solar < 30) { label = 'แบตอย่างเดียว'; sub = 'แบตจ่าย ' + Wf(load) + ' ให้บ้าน'; kind = 'bat'; }
+  else if (solar >= load * 0.95) { label = 'โซลาร์ล้วน'; sub = 'โซลาร์ ' + Wf(solar) + (solar - load > 50 ? ' · เหลือชาร์จแบต ' + Wf(solar - load) : ''); kind = 'sun'; }
+  else { label = 'โซลาร์ + แบต'; sub = 'โซลาร์ ' + pS + '% · แบต ' + (100 - pS) + '%'; kind = 'mix'; }
+  if (!grid && !odd) sub += gridV > 0 ? ' · การไฟฟ้าพร้อมสำรอง' : ' · ไม่มีไฟการไฟฟ้า';
+  return { label: label, sub: sub, grid: grid, kind: kind, mode: mode };
+}
+const SRC_COLOR = { sun: '#FFB627', bat: '#2EDB8B', grid: '#FF6FA5', mix: '#9BE06A', warn: '#FFC24B' };
+
+function render(d) {
+  $('err').style.display = 'none';
+  const inv = d.inv || {}, mp = d.mppts || [];
+  const invPv = Number(inv['PV Power (W)'] || 0);
+  const mpPv = mp.reduce((s, m) => s + m.pvW, 0);
+  const mpChg = mp.reduce((s, m) => s + m.chgW, 0);
+  const load = Number(inv['AC Output Active Power (W)'] || 0);
+  const batV = Number(inv['Battery Voltage (V)'] || 0);
+  const invChg = (Number(inv['Battery Charging Current (A)'] || 0) - Number(inv['Battery Discharge Current (A)'] || 0)) * batV;
+  const batW = invChg + mpChg;
+  const soc = Number(inv['Battery Capacity (%)'] || 0);
+  const gridV = Number(inv['Grid Voltage (V)'] || 0);
+  const solar = invPv + mpPv;
+
+  $('kSolar').textContent = f(solar) + ' W';
+  $('kSolarSub').textContent = 'อินเวอร์เตอร์ ' + f(invPv) + ' + MPPT ' + f(mpPv);
+  $('kLoad').textContent = f(load) + ' W';
+  $('kLoadSub').textContent = 'โหลด ' + f(inv['Output Load Percent (%)']) + '% ของเครื่อง · ' + f(inv['AC Output Voltage (V)'], 1) + ' V';
+  const bms = d.bms, bmsOk = !!(bms && bms.soc != null && Date.now() - bms.t < 15 * 60000);
+  $('kBat').textContent = f(bmsOk ? bms.soc : soc) + '%';
+  $('kBatSub').textContent = bmsOk
+    ? (bms.w >= 0 ? 'ชาร์จเข้า +' : 'จ่ายออก ') + f(Math.abs(bms.w)) + ' W · ' + f(bms.rem) + '/' + f(bms.cap) + ' Ah · JK ' + bms.n + ' ลูก'
+    : (batW >= 0 ? 'ชาร์จเข้า +' : 'จ่ายออก ') + f(Math.abs(batW)) + ' W · ' + f(batV, 1) + ' V';
+  const ps = powerSource(inv, solar, load, bmsOk ? bms.w : batW, gridV, w => f(w) + ' W');
+  $('kGrid').textContent = ps.label;
+  $('kGrid').style.color = SRC_COLOR[ps.kind];
+  $('kGridSub').textContent = ps.sub;
+
+  $('fSolar').textContent = f(solar) + ' W';
+  $('fSolarSub').textContent = 'อินเวอร์เตอร์ ' + f(invPv) + ' · MPPT ' + f(mpPv);
+  $('fLoad').textContent = f(load) + ' W';
+  $('fBat').textContent = f(Math.max(batW, 0)) + ' W';
+  $('fGrid').textContent = ps.grid ? f(load) + ' W' : gridV > 0 ? 'สำรอง' : 'ไม่มีไฟ';
+
+  $('tInv').textContent = f(d.today.invKwh, 2) + ' kWh';
+  $('tMppt').textContent = f(d.today.mpptKwh, 2) + ' kWh';
+  $('tLoad').textContent = f(d.today.loadKwh, 2) + ' kWh';
+
+  const invT = inv.t || 0, mpT = mp.length ? Math.max.apply(null, mp.map(m => m.t)) : 0;
+  const stale = Date.now() - Math.max(invT, mpT) > 20 * 60000;
+  $('status').className = 'pill' + (stale ? ' off' : '');
+  $('statusTxt').textContent = stale ? 'ข้อมูลไม่อัปเดตเกิน 20 นาที' : (solar > 50 ? 'ปกติ · กำลังผลิตไฟ' : 'ปกติ');
+  $('upd').textContent = 'ข้อมูลอินเวอร์เตอร์ ' + (invT ? hhmm(invT) + ' น. (' + ago(invT) + ')' : '–') + ' · MPPT ' + (mpT ? hhmm(mpT) + ' น. (' + ago(mpT) + ')' : '–');
+  $('refAt').textContent = thFull(d.now);
+  $('refAt').style.color = 'var(--tx)';
+  $('btnRef').disabled = false; $('btnRef').textContent = 'รีเฟรช';
+
+  $('mpSum').textContent = 'รวม ' + f(mpPv) + ' W · วันนี้ ' + f(d.today.mpptKwh, 2) + ' kWh';
+  $('mppts').innerHTML = mp.map(m => '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-weight:500">' + esc(m.name) + '</b><span class="tag">' + (m.pvW > 5 ? 'กำลังชาร์จ' : 'พัก') + '</span></div>' +
+    '<div class="big" style="color:var(--sun)">' + f(m.pvW, 1) + ' W</div>' +
+    '<div class="mini"><span>แผง <b>' + f(m.pvV, 1) + ' V · ' + f(m.pvA, 1) + ' A</b></span><span>เข้าแบต <b style="color:var(--bat)">' + f(m.chgW, 1) + ' W</b></span>' +
+    '<span>แบต <b>' + f(m.batV, 1) + ' V · ' + f(m.batPct) + '%</b></span><span>อุณหภูมิ <b>' + f(m.temp) + '°C</b></span></div>' +
+    '<div class="small" style="border-top:1px solid var(--line);padding-top:8px">วันนี้ ' + f(m.day, 2) + ' kWh · รวม ' + f(m.total, 1) + ' kWh · ' + ago(m.t) + '</div></div>').join('');
+
+  const items = [['แผง (V / A)', f(inv['PV Input Voltage (V)'], 1) + ' V · ' + f(inv['PV Input Current (A)'], 1) + ' A'],
+    ['แบต (V)', f(batV, 1) + ' V'], ['กระแสชาร์จ / จ่าย', f(inv['Battery Charging Current (A)']) + ' / ' + f(inv['Battery Discharge Current (A)']) + ' A'],
+    ['ไฟออก', f(inv['AC Output Voltage (V)'], 1) + ' V · ' + f(inv['AC Output Frequency (Hz)'], 1) + ' Hz'],
+    ['กำลังไฟออก', f(load) + ' W / ' + f(inv['AC Output Apparent Power (VA)']) + ' VA'],
+    ['ไฟการไฟฟ้า', f(gridV) + ' V'], ['โหมดเครื่อง', esc(ps.mode || '–')], ['ค่าล่าสุดใน SmartESS', esc(inv['Timestamp'] || '–')]];
+  $('inv').innerHTML = items.map(i => '<div style="padding:12px;border-radius:10px;background:var(--box);display:flex;flex-direction:column;gap:4px"><span class="small">' + i[0] + '</span><span style="font-size:16px;font-weight:500">' + i[1] + '</span></div>').join('');
+
+  drawChart(d.series || []);
+  renderBms(d.bms);
+}
+
+let selPack = null, lastBms = null;
+const LV = { bad: 3, warn: 2, info: 1 };
+function packLevel(b, name) {
+  let lv = 0;
+  (b.alerts || []).forEach(a => { if (a.pack === name) lv = Math.max(lv, LV[a.level] || 0); });
+  return lv;
+}
+
+function renderBms(b) {
+  lastBms = b;
+  if (!b || !b.packs || !b.packs.length) { $('bmsSum').textContent = 'ยังไม่มีข้อมูลจาก ESP32'; return; }
+  const fresh = Date.now() - b.t < 15 * 60000;
+  $('bmsSum').textContent = 'รวม ' + f(b.soc) + '% · ' + f(b.rem) + ' / ' + f(b.cap) + ' Ah · ' + (b.w >= 0 ? 'ชาร์จ +' : 'จ่าย ') + f(Math.abs(b.w)) + ' W · ' + b.n + ' ลูก · อัปเดต ' + hhmm(b.t) + ' น. (' + ago(b.t) + ')';
+  const al = b.alerts || [];
+  $('bmsAlerts').innerHTML = al.length
+    ? al.slice().sort((x, y) => (LV[y.level] || 0) - (LV[x.level] || 0)).map(a => '<div class="al ' + a.level + '">' + (a.level === 'bad' ? '⛔' : a.level === 'warn' ? '⚠' : 'ℹ') + ' <span>' + esc(a.msg) + '</span></div>').join('')
+    : '<div class="al ok">✓ <span>แบตทุกลูกปกติ</span></div>';
+  $('bmsPacks').innerHTML = b.packs.map(p => {
+    const lv = !p.online || !fresh ? -1 : packLevel(b, p.name);
+    const st = lv < 0 ? ['off', 'อ่านไม่ได้'] : lv === 3 ? ['bad', 'ผิดปกติ'] : lv === 2 ? ['warn', 'ควรระวัง'] : ['ok', 'ปกติ'];
+    const dir = Math.abs(p.a) < 0.3 ? 'พัก' : p.a > 0 ? 'ชาร์จ +' + f(p.a, 1) + ' A' : 'จ่าย ' + f(Math.abs(p.a), 1) + ' A';
+    return '<button class="pk' + (p.name === selPack ? ' sel' : '') + '" data-name="' + esc(p.name) + '">' +
+      '<div class="top"><span class="nm">' + esc(p.name) + '</span><span class="st ' + st[0] + '">' + st[1] + '</span></div>' +
+      '<div style="display:flex;align-items:baseline;gap:8px"><span class="big" style="color:var(--bat)">' + f(p.pct) + '%</span><span class="small">(BMS ' + f(p.soc) + '%)</span></div>' +
+      '<div class="bar"><i style="width:' + Math.min(100, p.pct).toFixed(0) + '%"></i></div>' +
+      '<div class="mini"><span>แรงดัน <b>' + f(p.v, 2) + ' V</b></span><span><b>' + dir + '</b></span>' +
+      '<span>เหลือ <b>' + f(p.rem, 1) + '/' + f(p.cap) + ' Ah</b></span><span>เซลล์ต่าง <b>' + f(p.delta * 1000) + ' mV</b></span>' +
+      '<span>ร้อนสุด <b>' + f(p.tMax, 1) + '°C</b></span><span>รอบ <b>' + f(p.cycles) + '</b></span></div></button>';
+  }).join('');
+  [...document.querySelectorAll('#bmsPacks .pk')].forEach(el => el.onclick = () => {
+    selPack = selPack === el.dataset.name ? null : el.dataset.name;
+    renderBms(lastBms);
+  });
+  renderPackDetail(b);
+}
+
+function renderPackDetail(b) {
+  const box = $('pkDetail');
+  const p = selPack && b.packs.find(x => x.name === selPack);
+  if (!p) { box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  const cs = p.cells || [];
+  const mn = cs.length ? Math.min.apply(null, cs) : 0, mx = cs.length ? Math.max.apply(null, cs) : 0;
+  const cellsHtml = cs.length ? cs.map((v, i) => '<div class="cell' + (v === mx && mx !== mn ? ' mx' : v === mn && mx !== mn ? ' mn' : '') + '">เซลล์ ' + (i + 1) + '<b>' + v.toFixed(3) + '</b></div>').join('') : '<div class="note">ยังไม่มีค่าเซลล์</div>';
+  const al = (b.alerts || []).filter(a => a.pack === p.name);
+  box.innerHTML =
+    '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2>' + esc(p.name) + '</h2>' +
+    '<span class="small">ค่าล่าสุด ' + hhmm(p.t) + ' น. · ' + cs.length + ' เซลล์ · ต่ำสุด <b style="color:#7FB6EE">' + mn.toFixed(3) + '</b> · สูงสุด <b style="color:#E7B060">' + mx.toFixed(3) + '</b> · ต่าง ' + f(p.delta * 1000) + ' mV</span></div>' +
+    (al.length ? '<div class="alist">' + al.map(a => '<div class="al ' + a.level + '">' + esc(a.msg) + '</div>').join('') + '</div>' : '') +
+    '<div class="cells">' + cellsHtml + '</div>' +
+    '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">' +
+    [['แรงดันรวม', f(p.v, 2) + ' V'], ['กระแส', f(p.a, 2) + ' A'], ['กำลังไฟ', f(p.w) + ' W'], ['เหลือ / เต็ม', f(p.rem, 1) + ' / ' + f(p.cap) + ' Ah'],
+     ['อุณหภูมิ T1', f(p.t1, 1) + '°C'], ['อุณหภูมิ T2', f(p.t2, 1) + '°C'], ['อุณหภูมิ MOS', f(p.tMos, 1) + '°C'], ['รอบชาร์จ', f(p.cycles)]]
+      .map(i => '<div style="padding:10px 12px;border-radius:10px;background:var(--box)"><div class="small">' + i[0] + '</div><div style="font-size:16px;font-weight:500">' + i[1] + '</div></div>').join('') + '</div>' +
+    '<div><div class="legend" style="margin-bottom:6px"><span><i style="background:#3DD68C"></i>% แบต (จาก Ah)</span><span><i style="background:#5AA9F0"></i>กระแส (A)</span></div>' +
+    '<svg viewBox="0 0 1000 160" preserveAspectRatio="none" style="width:100%;height:160px;display:block" role="img" aria-label="กราฟแบตลูกนี้วันนี้">' + packChart((b.hist || {})[p.name] || []) + '</svg>' +
+    '<div class="small" id="pkNote"></div></div>';
+}
+
+function packChart(h) {
+  if (h.length < 2) return '<text x="500" y="85" text-anchor="middle" fill="#A7B0BB" font-size="14">ยังมีข้อมูลวันนี้ไม่พอวาดกราฟ</text>';
+  const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+  const X = t => ((t - day0.getTime()) / 86400000 * 1000).toFixed(1);
+  const aMax = Math.max(1, ...h.map(r => Math.abs(r[3])));
+  const YS = s => (150 - s / 100 * 140).toFixed(1), YA = a => (80 - a / aMax * 70).toFixed(1);
+  let g = '<line x1="0" x2="1000" y1="80" y2="80" stroke="#262C36"/><line x1="0" x2="1000" y1="150" y2="150" stroke="#39414D"/>';
+  g += '<polyline fill="none" stroke="#5AA9F0" stroke-width="1.5" vector-effect="non-scaling-stroke" points="' + h.map(r => X(r[0]) + ',' + YA(r[3])).join(' ') + '"/>';
+  g += '<polyline fill="none" stroke="#3DD68C" stroke-width="2.5" vector-effect="non-scaling-stroke" points="' + h.map(r => X(r[0]) + ',' + YS(r[1])).join(' ') + '"/>';
+  return g;
+}
+
+function drawChart(s) {
+  const svg = $('chart'), day0 = new Date(); day0.setHours(0, 0, 0, 0);
+  const X = t => ((t - day0.getTime()) / 86400000 * 1000).toFixed(1);
+  const maxW = Math.max(1000, ...s.map(p => Math.max(p.solar, p.load))) * 1.1;
+  const Y = w => (219 - w / maxW * 210).toFixed(1), YS = p => (219 - p / 100 * 210).toFixed(1);
+  const line = (pts, c, w, dash) => pts.length > 1 ? '<polyline fill="none" stroke="' + c + '" stroke-width="' + w + '" ' + (dash ? 'stroke-dasharray="6 5" ' : '') + 'vector-effect="non-scaling-stroke" points="' + pts.join(' ') + '"/>' : '';
+  let g = '';
+  [55, 110, 165].forEach(y => g += '<line x1="0" x2="1000" y1="' + y + '" y2="' + y + '" stroke="#262C36"/>');
+  g += '<line x1="0" x2="1000" y1="219" y2="219" stroke="#39414D"/>';
+  g += line(s.map(p => X(p.t) + ',' + Y(p.solar)), '#F5B841', 3);
+  g += line(s.map(p => X(p.t) + ',' + Y(p.load)), '#5AA9F0', 2.5);
+  g += line(s.filter(p => p.soc != null).map(p => X(p.t) + ',' + YS(p.soc)), '#3DD68C', 2, true);
+  svg.innerHTML = g;
+  $('chartNote').textContent = s.length ? 'เส้นบนสุดของกราฟ = ' + f(maxW) + ' W · ' + s.length + ' จุด ตั้งแต่ ' + hhmm(s[0].t) : 'ยังไม่มีข้อมูลของวันนี้';
+}
+
+function load() {
+  $('btnRef').disabled = true; $('btnRef').textContent = 'กำลังรีเฟรช…';
+  api('&api=data', d => { $('err').style.display = 'none'; render(d); }, e => {
+    $('err').style.display = 'block'; $('err').textContent = 'รีเฟรชไม่สำเร็จ (' + thFull(Date.now()) + '): ' + e.message;
+    $('refAt').style.color = 'var(--warn)';
+    $('btnRef').disabled = false; $('btnRef').textContent = 'รีเฟรช';
+  });
+}
+load();
+setInterval(load, 60000);
+
+// ---------- ประวัติย้อนหลัง ----------
+function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+function thDate(s) { const p = s.split('-'); return Number(p[2]) + ' ' + TH_M[Number(p[1]) - 1]; }
+
+function pickRange(r) {
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
+  const now = new Date();
+  let from = now, to = now;
+  if (r === 'yday') { from = to = addDays(now, -1); }
+  else if (r !== 'today') { from = addDays(now, -(Number(r) - 1)); }
+  $('hFrom').value = ymd(from); $('hTo').value = ymd(to);
+  loadHistory();
+}
+
+function loadHistory() {
+  const f = $('hFrom').value, t = $('hTo').value;
+  if (!f || !t) { $('hMsg').textContent = 'เลือกวันที่ให้ครบก่อน'; return; }
+  if (f > t) { $('hMsg').textContent = 'วันเริ่มต้องไม่หลังวันสิ้นสุด'; return; }
+  $('hMsg').textContent = 'กำลังโหลด…';
+  api('&api=history&from=' + encodeURIComponent(f) + '&to=' + encodeURIComponent(t), renderHistory, e => $('hMsg').textContent = 'โหลดไม่ได้: ' + e.message);
+}
+
+function renderHistory(h) {
+  const s = h.sum, nDays = Math.round((new Date(h.to) - new Date(h.from)) / 86400000) + 1;
+  $('hMsg').textContent = '';
+  $('hSolar').textContent = f(s.solarKwh, 2) + ' kWh';
+  $('hSolarSub').textContent = 'อินเวอร์เตอร์ ' + f(s.invKwh, 1) + ' · MPPT ' + f(s.mpptKwh, 1);
+  $('hLoad').textContent = f(s.loadKwh, 2) + ' kWh';
+  const dataDays = h.mode === 'daily' ? Math.max(h.days.length, 1) : nDays;
+  $('hAvg').textContent = f(s.solarKwh / dataDays, 2) + ' kWh' + (h.mode === 'daily' && h.days.length < nDays ? ' (จาก ' + h.days.length + ' วันที่มีข้อมูล)' : '');
+  $('hPeak').textContent = f(s.peakW) + ' W';
+  const svg = $('hChart');
+  let g = '';
+  [55, 110, 165].forEach(y => g += '<line x1="0" x2="1000" y1="' + y + '" y2="' + y + '" stroke="#262C36"/>');
+  g += '<line x1="0" x2="1000" y1="219" y2="219" stroke="#39414D"/>';
+  if (h.mode === 'series') {
+    $('hLegend').innerHTML = '<span><i style="background:var(--sun)"></i>โซลาร์รวม (W)</span><span><i style="background:var(--home)"></i>ใช้ในบ้าน (W)</span><span><i style="background:var(--bat)"></i>% แบต</span>';
+    const X = t => ((t - h.t1) / (h.t2 - h.t1) * 1000).toFixed(1);
+    const maxW = Math.max(1000, ...h.series.map(p => Math.max(p.solar, p.load))) * 1.1;
+    const Y = w => (219 - w / maxW * 210).toFixed(1), YS = p => (219 - p / 100 * 210).toFixed(1);
+    const line = (pts, c, w, dash) => pts.length > 1 ? '<polyline fill="none" stroke="' + c + '" stroke-width="' + w + '" ' + (dash ? 'stroke-dasharray="6 5" ' : '') + 'vector-effect="non-scaling-stroke" points="' + pts.join(' ') + '"/>' : '';
+    g += line(h.series.map(p => X(p.t) + ',' + Y(p.solar)), '#F5B841', 3);
+    g += line(h.series.map(p => X(p.t) + ',' + Y(p.load)), '#5AA9F0', 2.5);
+    g += line(h.series.filter(p => p.soc).map(p => X(p.t) + ',' + YS(p.soc)), '#3DD68C', 2, true);
+    $('hAxis').innerHTML = nDays === 1 ? '<span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>' : '<span>' + thDate(h.from) + ' 00:00</span><span>12:00</span><span>' + thDate(h.to) + ' 00:00</span><span>12:00</span><span>24:00</span>';
+    $('hTableBox').innerHTML = '<div class="note">' + (h.series.length ? 'เส้นบนสุดของกราฟ = ' + f(maxW) + ' W' : 'ไม่มีข้อมูลในช่วงนี้') + '</div>';
+  } else {
+    // หลายวัน: แท่งรายวัน (ถ้าเกิน 62 วันรวมเป็นรายเดือน)
+    let items = h.days.map(d => ({ k: d.d, label: thDate(d.d), inv: d.inv, mppt: d.mppt, load: d.load, peak: d.peak }));
+    if (nDays > 62) {
+      const m = {};
+      items.forEach(x => { const k = x.k.slice(0, 7); const o = m[k] = m[k] || { k: k, label: TH_M[Number(k.slice(5)) - 1] + ' ' + (Number(k.slice(2, 4)) + 43), inv: 0, mppt: 0, load: 0, peak: 0 }; o.inv += x.inv; o.mppt += x.mppt; o.load += x.load; o.peak = Math.max(o.peak, x.peak); });
+      items = Object.keys(m).sort().map(k => m[k]);
+    }
+    $('hLegend').innerHTML = '<span><i style="background:#F5B841;height:10px"></i>โซลาร์ผ่านอินเวอร์เตอร์ (kWh)</span><span><i style="background:#F8D98F;height:10px"></i>โซลาร์ผ่าน MPPT (kWh)</span><span><i style="background:var(--home)"></i>ใช้ในบ้าน (kWh)</span>';
+    const n = Math.max(items.length, 1), w = 1000 / n, maxK = Math.max(1, ...items.map(x => Math.max(x.inv + x.mppt, x.load))) * 1.1;
+    const Y = k => 219 - k / maxK * 210;
+    const pts = [];
+    items.forEach((x, i) => {
+      const x0 = i * w + w * 0.15, bw = w * 0.7;
+      g += '<rect x="' + x0.toFixed(1) + '" y="' + Y(x.inv).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (219 - Y(x.inv)).toFixed(1) + '" fill="#F5B841"><title>' + x.label + ': อินเวอร์เตอร์ ' + f(x.inv, 2) + ' kWh</title></rect>';
+      g += '<rect x="' + x0.toFixed(1) + '" y="' + Y(x.inv + x.mppt).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (Y(x.inv) - Y(x.inv + x.mppt)).toFixed(1) + '" fill="#F8D98F"><title>' + x.label + ': MPPT ' + f(x.mppt, 2) + ' kWh</title></rect>';
+      pts.push((i * w + w / 2).toFixed(1) + ',' + Y(x.load).toFixed(1));
+    });
+    if (pts.length > 1) g += '<polyline fill="none" stroke="#5AA9F0" stroke-width="2.5" vector-effect="non-scaling-stroke" points="' + pts.join(' ') + '"/>';
+    const step = Math.max(1, Math.ceil(items.length / 6));
+    $('hAxis').innerHTML = items.filter((x, i) => i % step === 0).map(x => '<span>' + x.label + '</span>').join('') || '<span>ไม่มีข้อมูลในช่วงนี้</span>';
+    $('hTableBox').innerHTML = items.length ? '<table class="tbl"><thead><tr><th>' + (nDays > 62 ? 'เดือน' : 'วันที่') + '</th><th>โซลาร์รวม</th><th>อินเวอร์เตอร์</th><th>MPPT</th><th>ใช้ในบ้าน</th><th>สูงสุด</th></tr></thead><tbody>' +
+      items.slice().reverse().map(x => '<tr><td>' + x.label + '</td><td>' + f(x.inv + x.mppt, 2) + ' kWh</td><td>' + f(x.inv, 2) + '</td><td>' + f(x.mppt, 2) + '</td><td>' + f(x.load, 2) + '</td><td>' + f(x.peak) + ' W</td></tr>').join('') + '</tbody></table>'
+      : '<div class="note">ยังไม่มีสรุปรายวันในช่วงนี้ (เริ่มเก็บ 14 ธ.ค. 2569)</div>';
+  }
+  svg.innerHTML = g;
+}
+
+document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => pickRange(b.dataset.r)));
+$('hGo').addEventListener('click', () => { document.querySelectorAll('#seg button').forEach(b => b.classList.remove('on')); loadHistory(); });
+pickRange('today');
+
+</script>
+</body>
+</html>
